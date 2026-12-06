@@ -369,18 +369,8 @@ button:focus-visible {
 }
 
 /* ========== SECTION HEADINGS & CONTROLS ========== */
-.releases-section,
-.manifest-section,
-.guide-section {
+.releases-section {
   padding-block: 56px;
-}
-
-.manifest-section {
-  border-top: 1px solid var(--border-hairline);
-}
-
-.guide-section {
-  border-top: 1px solid var(--border-hairline);
 }
 
 .section-bar {
@@ -722,153 +712,6 @@ button:focus-visible {
   color: var(--text-secondary);
 }
 
-/* ========== MANIFEST TABLE ========== */
-.manifest-surface {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-}
-
-.table-scroll {
-  overflow-x: auto;
-}
-
-.manifest-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 14px;
-}
-
-.manifest-table th {
-  padding: 14px 20px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-hairline);
-  white-space: nowrap;
-}
-
-.manifest-table td {
-  padding: 16px 20px;
-  color: var(--text-secondary);
-  border-bottom: 1px solid var(--border-hairline);
-  vertical-align: middle;
-}
-
-.manifest-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.manifest-table tbody tr:hover td {
-  background-color: rgba(255, 255, 255, 0.02);
-}
-
-.manifest-app-name {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.manifest-version {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-left: 6px;
-}
-
-.num-col {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.action-col {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.table-download-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #ffffff;
-  background-color: var(--accent-primary);
-  border-radius: 7px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 160ms var(--ease-out);
-}
-
-.table-download-link:hover {
-  background-color: var(--accent-hover);
-}
-
-.table-download-link.is-disabled {
-  background-color: var(--bg-surface-elevated);
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.table-state-cell {
-  text-align: center;
-  padding: 28px 20px;
-  color: var(--text-muted);
-}
-
-.hash-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ========== INSTALL GUIDE ========== */
-.guide-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 28px 32px;
-}
-
-.guide-steps {
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: var(--text-secondary);
-  font-size: 15px;
-  margin-bottom: 20px;
-}
-
-.guide-steps strong {
-  color: var(--text-primary);
-}
-
-.guide-steps code {
-  color: #93c5fd;
-  font-size: 13px;
-}
-
-.guide-command-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  background-color: var(--bg-canvas);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-}
-
-.guide-command-bar code {
-  font-size: 13px;
-  color: var(--text-primary);
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
 /* ========== FOOTER ========== */
 .site-footer {
   border-top: 1px solid var(--border-hairline);
@@ -964,8 +807,7 @@ button:focus-visible {
     padding-block: 40px;
   }
 
-  .release-card,
-  .guide-card {
+  .release-card {
     padding: 22px;
   }
 

@@ -91,41 +91,6 @@
     android: 'Android APK package. Install directly on Android 5.0+ devices.'
   };
 
-  const INSTALL_GUIDES = {
-    windows: {
-      steps: [
-        [{ text: 'Download ' }, { strong: 'Stock-Manager-1.1-Windows-Setup.exe' }, { text: ' from the release panel above.' }],
-        [{ text: 'Verify the SHA-256 checksum in PowerShell with ' }, { code: 'Get-FileHash .\\Stock-Manager-1.1-Windows-Setup.exe -Algorithm SHA256' }, { text: '.' }],
-        [{ text: 'Run the Setup installer to install Stock Manager. If Windows SmartScreen prompts, choose ' }, { em: 'More info' }, { text: ' and ' }, { em: 'Run anyway' }, { text: '.' }]
-      ],
-      command: 'Get-FileHash .\\Stock-Manager-1.1-Windows-Setup.exe -Algorithm SHA256'
-    },
-    macos: {
-      steps: [
-        [{ text: 'Download ' }, { strong: 'Stock-Manager-1.1-macOS.dmg' }, { text: ' (macOS disk image).' }],
-        [{ text: 'Verify the SHA-256 checksum with ' }, { code: 'shasum -a 256 Stock-Manager-1.1-macOS.dmg' }, { text: ', then double-click the ' }, { code: '.dmg' }, { text: ' to mount it.' }],
-        [{ text: 'Drag ' }, { strong: 'Stock Manager' }, { text: ' into your ' }, { strong: 'Applications' }, { text: ' folder. If Gatekeeper prompts on first launch, right-click the app and choose ' }, { em: 'Open' }, { text: '.' }]
-      ],
-      command: 'shasum -a 256 ./Stock-Manager-1.1-macOS.dmg && open ./Stock-Manager-1.1-macOS.dmg'
-    },
-    linux: {
-      steps: [
-        [{ text: 'Download ' }, { strong: 'Stock-Manager-1.1-Linux-amd64.deb' }, { text: ' (64-bit Debian/Ubuntu package).' }],
-        [{ text: 'Verify the checksum with ' }, { code: 'sha256sum Stock-Manager-1.1-Linux-amd64.deb' }, { text: '.' }],
-        [{ text: 'Install the package using ' }, { code: 'apt' }, { text: ' (or ' }, { code: 'dpkg' }, { text: ') and launch Stock Manager from your app menu or terminal.' }]
-      ],
-      command: 'sudo apt install ./Stock-Manager-1.1-Linux-amd64.deb'
-    },
-    android: {
-      steps: [
-        [{ text: 'Download the ' }, { strong: '.apk' }, { text: ' package (' }, { strong: 'Stock-Manager-1.1-Android.apk' }, { text: ' or ' }, { strong: 'TChat.apk' }, { text: ') onto your Android device.' }],
-        [{ text: 'Open your device file manager, navigate to Downloads, and tap the APK file.' }],
-        [{ text: 'If prompted, enable ' }, { em: 'Install from unknown sources' }, { text: ' for your browser or file manager, then tap ' }, { strong: 'Install' }, { text: '.' }]
-      ],
-      command: 'adb install -r Stock-Manager-1.1-Android.apk'
-    }
-  };
-
   let releases = FALLBACK_RELEASES.slice();
   let activeStockOs = detectUserOs();
   let toastTimer = null;
@@ -366,123 +331,6 @@
     });
   }
 
-  function renderManifestTable() {
-    const tbody = document.getElementById('manifest-tbody');
-    if (!tbody) return;
-
-    tbody.replaceChildren();
-
-    releases.forEach((item) => {
-      const tr = document.createElement('tr');
-
-      const appTd = document.createElement('td');
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'manifest-app-name';
-      nameSpan.textContent = item.appName;
-      const verSpan = document.createElement('span');
-      verSpan.className = 'manifest-version mono';
-      verSpan.textContent = `v${item.version}`;
-      appTd.appendChild(nameSpan);
-      appTd.appendChild(verSpan);
-
-      const fileTd = document.createElement('td');
-      fileTd.className = 'mono';
-      fileTd.textContent = item.filename;
-
-      const platTd = document.createElement('td');
-      platTd.textContent = `${item.platform} · ${item.arch}`;
-
-      const sizeTd = document.createElement('td');
-      sizeTd.className = 'num-col mono tabular-nums';
-      sizeTd.textContent = item.sizeFormatted;
-
-      const hashTd = document.createElement('td');
-      const hashWrap = document.createElement('div');
-      hashWrap.className = 'hash-cell';
-      const code = document.createElement('code');
-      code.className = 'mono';
-      code.textContent = item.sha256
-        ? `${item.sha256.slice(0, 14)}…`
-        : (item.available ? 'Verified static' : 'Unavailable');
-      if (item.sha256) {
-        code.title = item.sha256;
-      }
-      hashWrap.appendChild(code);
-
-      if (item.sha256) {
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'copy-btn';
-        copyBtn.textContent = 'Copy';
-        copyBtn.addEventListener('click', () => {
-          copyText(item.sha256, `Copied ${item.filename} SHA-256`);
-        });
-        hashWrap.appendChild(copyBtn);
-      }
-      hashTd.appendChild(hashWrap);
-
-      const actionTd = document.createElement('td');
-      actionTd.className = 'action-col';
-      const link = document.createElement('a');
-      link.className = item.available ? 'table-download-link' : 'table-download-link is-disabled';
-      link.href = item.downloadUrl;
-      link.setAttribute('download', item.filename);
-      link.setAttribute('aria-disabled', String(!item.available));
-      link.textContent = item.available ? 'Download' : 'Missing';
-      actionTd.appendChild(link);
-
-      tr.appendChild(appTd);
-      tr.appendChild(fileTd);
-      tr.appendChild(platTd);
-      tr.appendChild(sizeTd);
-      tr.appendChild(hashTd);
-      tr.appendChild(actionTd);
-
-      tbody.appendChild(tr);
-    });
-  }
-
-  function renderInstallGuide(platformKey) {
-    const guide = INSTALL_GUIDES[platformKey] || INSTALL_GUIDES.windows;
-    const listEl = document.getElementById('guide-steps-list');
-    const cmdEl = document.getElementById('guide-command-text');
-
-    if (listEl) {
-      listEl.replaceChildren();
-      guide.steps.forEach((segments) => {
-        const li = document.createElement('li');
-        segments.forEach((seg) => {
-          if (seg.strong) {
-            const el = document.createElement('strong');
-            el.textContent = seg.strong;
-            li.appendChild(el);
-          } else if (seg.code) {
-            const el = document.createElement('code');
-            el.className = 'mono';
-            el.textContent = seg.code;
-            li.appendChild(el);
-          } else if (seg.em) {
-            const el = document.createElement('em');
-            el.textContent = seg.em;
-            li.appendChild(el);
-          } else if (seg.text) {
-            li.appendChild(document.createTextNode(seg.text));
-          }
-        });
-        listEl.appendChild(li);
-      });
-    }
-    if (cmdEl) {
-      cmdEl.textContent = guide.command;
-    }
-
-    document.querySelectorAll('[data-guide]').forEach((btn) => {
-      const isSelected = btn.dataset.guide === platformKey;
-      btn.classList.toggle('is-active', isSelected);
-      btn.setAttribute('aria-selected', String(isSelected));
-    });
-  }
-
   async function probeStaticFiles() {
     const updated = await Promise.all(
       FALLBACK_RELEASES.map(async (item) => {
@@ -536,7 +384,6 @@
     renderStockManagerPanel();
     renderTChatPanel();
     updateQuickLinks();
-    renderManifestTable();
   }
 
   function bindEvents() {
@@ -568,12 +415,6 @@
       });
     });
 
-    document.querySelectorAll('[data-guide]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        renderInstallGuide(btn.dataset.guide || 'windows');
-      });
-    });
-
     document.querySelectorAll('[data-copy-target]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-copy-target');
@@ -595,23 +436,10 @@
         triggerSafeDownload(anchor);
       }
     });
-
-    const refreshBtn = document.getElementById('refresh-manifest-btn');
-    if (refreshBtn) {
-      refreshBtn.addEventListener('click', async () => {
-        refreshBtn.textContent = 'Refreshing...';
-        refreshBtn.disabled = true;
-        await loadReleases();
-        refreshBtn.textContent = 'Refresh Checksums';
-        refreshBtn.disabled = false;
-        showToast('Release manifest refreshed');
-      });
-    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     bindEvents();
-    renderInstallGuide(detectUserOs());
     loadReleases();
   });
 })();

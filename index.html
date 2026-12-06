@@ -21,11 +21,10 @@
                 <a href="#releases" class="nav-link">Releases</a>
                 <a href="#stock-manager" class="nav-link">Stock Manager</a>
                 <a href="#tchat" class="nav-link">TChat</a>
-                <a href="#install-guide" class="nav-link">Install Guide</a>
             </nav>
 
             <div class="header-action">
-                <a href="#manifest" class="btn-header">All Builds</a>
+                <a href="#releases" class="btn-header">All Builds</a>
             </div>
         </div>
     </header>
@@ -48,7 +47,7 @@
                             </svg>
                             <span id="hero-cta-label">Download Stock Manager</span>
                         </a>
-                        <a href="#manifest" class="text-link">Browse all 5 builds</a>
+                        <a href="#releases" class="text-link">Browse all 5 builds</a>
                     </div>
 
                     <div class="hero-meta" aria-label="Release summary">
@@ -281,73 +280,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- Release Manifest Table -->
-        <section id="manifest" class="manifest-section">
-            <div class="container">
-                <div class="section-bar">
-                    <div>
-                        <h2 class="section-heading">Release Manifest</h2>
-                        <p class="section-lead">Complete file index with live sizes and SHA-256 verification hashes.</p>
-                    </div>
-                    <button type="button" class="btn-secondary" id="refresh-manifest-btn">Refresh Checksums</button>
-                </div>
-
-                <div class="manifest-surface">
-                    <div class="table-scroll">
-                        <table class="manifest-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Application</th>
-                                    <th scope="col">File Name</th>
-                                    <th scope="col">Platform</th>
-                                    <th scope="col" class="num-col">Size</th>
-                                    <th scope="col">SHA-256</th>
-                                    <th scope="col" class="action-col">Download</th>
-                                </tr>
-                            </thead>
-                            <tbody id="manifest-tbody">
-                                <tr>
-                                    <td colspan="6" class="table-state-cell">Loading release manifest...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Installation Guide -->
-        <section id="install-guide" class="guide-section">
-            <div class="container">
-                <div class="section-bar">
-                    <div>
-                        <h2 class="section-heading">Installation Guide</h2>
-                        <p class="section-lead">Platform-specific steps to verify and launch downloaded binaries.</p>
-                    </div>
-
-                    <div class="segmented-control" role="tablist" aria-label="Installation platform guide">
-                        <button type="button" role="tab" aria-selected="true" class="seg-btn is-active" data-guide="windows">Windows</button>
-                        <button type="button" role="tab" aria-selected="false" class="seg-btn" data-guide="macos">macOS</button>
-                        <button type="button" role="tab" aria-selected="false" class="seg-btn" data-guide="linux">Linux</button>
-                        <button type="button" role="tab" aria-selected="false" class="seg-btn" data-guide="android">Android</button>
-                    </div>
-                </div>
-
-                <div class="guide-card">
-                    <ol class="guide-steps" id="guide-steps-list">
-                        <li>Download <strong>Stock-Manager-1.1-Windows-Setup.exe</strong> from the release panel above.</li>
-                        <li>Verify the SHA-256 checksum in PowerShell with <code class="mono">Get-FileHash .\Stock-Manager-1.1-Windows-Setup.exe -Algorithm SHA256</code>.</li>
-                        <li>Run the Setup installer to install Stock Manager. If Windows SmartScreen prompts, choose <em>More info</em> and <em>Run anyway</em>.</li>
-                    </ol>
-
-                    <div class="guide-command-bar" id="guide-command-bar">
-                        <code class="mono" id="guide-command-text">Get-FileHash .\Stock-Manager-1.1-Windows-Setup.exe -Algorithm SHA256</code>
-                        <button type="button" class="copy-btn" data-copy-target="guide-command-text">Copy command</button>
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
 
     <footer class="site-footer">
@@ -360,7 +292,6 @@
             <div class="footer-links">
                 <a href="#stock-manager">Stock Manager</a>
                 <a href="#tchat">TChat</a>
-                <a href="#manifest">Manifest</a>
                 <a href="https://github.com/TURISMO-M/downloads" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
         </div>
