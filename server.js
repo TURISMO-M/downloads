@@ -122,12 +122,13 @@ const RELEASE_CATALOG = [
     format: '.apk',
     mimeType: 'application/vnd.android.package-archive',
     filePaths: [
+      path.join(__dirname, 'TChat', 'TChat.apk'),
       path.join(__dirname, 'TChat', 'tchat.apk')
     ],
     downloadName: 'TChat.apk',
-    downloadUrl: 'TChat/tchat.apk',
-    legacyRoutes: ['/downloads/tchat/android', '/TChat.apk', '/tchat.apk', '/tchat/tchat.apk'],
-    remoteUrl: `${GITHUB_PAGES_BASE}/TChat/tchat.apk`
+    downloadUrl: 'TChat/TChat.apk',
+    legacyRoutes: ['/downloads/tchat/android', '/TChat.apk', '/tchat.apk', '/TChat/tchat.apk', '/tchat/tchat.apk'],
+    remoteUrl: `${GITHUB_PAGES_BASE}/TChat/TChat.apk`
   }
 ];
 

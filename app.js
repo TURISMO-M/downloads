@@ -77,9 +77,9 @@
       arch: 'Android 5.0+ (API 21)',
       format: '.apk',
       filename: 'TChat.apk',
-      downloadUrl: 'TChat/tchat.apk',
-      sizeFormatted: 'Available',
-      sha256: null,
+      downloadUrl: 'TChat/TChat.apk',
+      sizeFormatted: '6.02 MB',
+      sha256: 'a3ecf63e5261b76f1e9c39af3c8167597014fd2598c8465186af2e944b856645',
       available: true
     }
   ];
