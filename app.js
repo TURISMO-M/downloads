@@ -11,11 +11,12 @@
       platform: 'Windows',
       platformKey: 'windows',
       arch: 'Windows Setup (32/64-bit)',
-      format: '.exe',
+      format: 'Setup .exe',
       filename: 'Stock-Manager-1.1-Windows-Setup.exe',
       downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe',
+      sizeBytes: 2581593,
       sizeFormatted: '2.46 MB',
-      sha256: '27e201ffb9b9cb9fac3dd165f5b72c711732a5656389eb22dc013121f52b325d',
+      updatedAt: '2026-11-28T13:53:36Z',
       available: true
     },
     {
@@ -30,8 +31,9 @@
       format: '.dmg',
       filename: 'Stock-Manager-1.1-macOS.dmg',
       downloadUrl: 'Stock_Manager/Stock-Manager-1.1-macOS.dmg',
+      sizeBytes: 1069859,
       sizeFormatted: '1.02 MB',
-      sha256: '7c7cdda6627c1da3a0118bd3a3486e750d1f79bfe8f13b60969e60786d7d069c',
+      updatedAt: '2026-11-28T13:53:36Z',
       available: true
     },
     {
@@ -42,12 +44,13 @@
       category: 'desktop',
       platform: 'Linux',
       platformKey: 'linux',
-      arch: 'amd64 (Debian/Ubuntu)',
+      arch: 'Debian / Ubuntu (amd64)',
       format: '.deb',
       filename: 'Stock-Manager-1.1-Linux-amd64.deb',
       downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb',
-      sizeFormatted: '848.7 KB',
-      sha256: '10c800bf0905f6e2e4313ea16757b3882bdac2c2d23d3761ba49aa67c3de128e',
+      sizeBytes: 876940,
+      sizeFormatted: '856.4 KB',
+      updatedAt: '2026-11-28T13:53:36Z',
       available: true
     },
     {
@@ -62,37 +65,66 @@
       format: '.apk',
       filename: 'Stock-Manager-1.1-Android.apk',
       downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Android.apk',
-      sizeFormatted: '15.35 MB',
-      sha256: '2bdce6df4e651f544b26048c6ca4f6c12aaa2725fd3a96660b73cadc0ae7be21',
+      sizeBytes: 16107755,
+      sizeFormatted: '15.36 MB',
+      updatedAt: '2026-11-28T13:54:31Z',
       available: true
     },
     {
       id: 'tchat-android',
       appId: 'tchat',
       appName: 'TChat',
-      version: '1.31',
+      version: '1.36.0',
       category: 'mobile',
       platform: 'Android',
       platformKey: 'android',
-      arch: 'Android 5.0+ (API 21)',
+      arch: 'Android 5.0+',
       format: '.apk',
       filename: 'TChat.apk',
       downloadUrl: 'TChat/TChat.apk',
-      sizeFormatted: '6.02 MB',
-      sha256: 'a3ecf63e5261b76f1e9c39af3c8167597014fd2598c8465186af2e944b856645',
+      sizeBytes: 11446464,
+      sizeFormatted: '10.92 MB',
+      updatedAt: '2026-12-20T21:37:43Z',
       available: true
     }
   ];
 
-  const PLATFORM_NOTES = {
-    windows: 'Windows Setup installer (.exe). Run the installer to set up Stock Manager.',
-    macos: 'macOS disk image (.dmg). Open the DMG and drag Stock Manager to Applications.',
-    linux: 'Debian/Ubuntu amd64 package (.deb). Install with apt or dpkg.',
-    android: 'Android APK package. Install directly on Android 5.0+ devices.'
-  };
+  const APP_DEFINITIONS = [
+    {
+      id: 'stock-manager',
+      name: 'Stock Manager',
+      categoryLabel: 'Inventory',
+      bannerKicker: 'Retarox',
+      bannerTheme: 'theme-mint',
+      iconType: 'svg-sm',
+      version: '1.1',
+      description: 'Cross-platform inventory and retail stock management with low-stock alerts, Dark Mode, and offline storage.',
+      order: 1
+    },
+    {
+      id: 'tchat',
+      name: 'TChat',
+      categoryLabel: 'Messaging',
+      bannerKicker: 'Retarox',
+      bannerTheme: 'theme-cream',
+      iconType: 'image',
+      iconSrc: 'app_icon.png',
+      iconAlt: 'TChat app icon',
+      version: '1.36.0',
+      description: 'Fast, lightweight Android messaging app built for clean real-time conversations.',
+      order: 2
+    }
+  ];
 
   let releases = FALLBACK_RELEASES.slice();
-  let activeStockOs = detectUserOs();
+  const detectedOs = detectUserOs();
+  const selectedOsByApp = {
+    'stock-manager': detectedOs,
+    tchat: 'android'
+  };
+  let activeCategoryFilter = 'all';
+  let searchQuery = '';
+  let sortMode = 'relevance';
   let toastTimer = null;
 
   function detectUserOs() {
@@ -114,40 +146,24 @@
     return `${mb.toFixed(2)} MB`;
   }
 
+  function formatDate(isoString) {
+    if (!isoString) return 'Latest';
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return 'Latest';
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
   function showToast(message) {
-    const toast = document.getElementById('copy-toast');
+    const toast = document.getElementById('toast');
     if (!toast) return;
     toast.textContent = message;
     toast.classList.add('is-visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove('is-visible');
-    }, 2400);
+    }, 2200);
   }
 
-  async function copyText(text, label) {
-    if (!text || text === 'Unavailable' || text === 'Checking checksum...' || text === 'Direct static file') {
-      showToast('Nothing available to copy yet');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(label || 'Copied to clipboard');
-    } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showToast(label || 'Copied to clipboard');
-    }
-  }
-
-  // Inside preview iframes, fetch+Blob keeps session cookies intact; top-level uses native download
   function isInIframe() {
     try {
       return window.self !== window.top;
@@ -162,18 +178,14 @@
     const filename = anchor.getAttribute('download') || 'download';
     if (!url || url.startsWith('#')) return;
 
-    const labelSpan = anchor.querySelector('span:last-child');
+    const labelSpan = anchor.querySelector('span');
     const originalText = labelSpan ? labelSpan.textContent : anchor.textContent;
     anchor.classList.add('is-downloading');
-    if (labelSpan && anchor.classList.contains('btn-primary')) {
-      labelSpan.textContent = 'Downloading...';
-    }
+    if (labelSpan) labelSpan.textContent = 'Downloading...';
 
     try {
       const response = await fetch(url, { credentials: 'same-origin' });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
       const tempLink = document.createElement('a');
@@ -185,8 +197,7 @@
       document.body.removeChild(tempLink);
       setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
       showToast(`Started download: ${filename}`);
-    } catch (err) {
-      console.error('Iframe fetch download failed, falling back to direct link:', err);
+    } catch {
       const direct = document.createElement('a');
       direct.href = url;
       direct.download = filename;
@@ -196,139 +207,269 @@
       document.body.removeChild(direct);
     } finally {
       anchor.classList.remove('is-downloading');
-      if (labelSpan && anchor.classList.contains('btn-primary')) {
-        labelSpan.textContent = originalText;
-      }
+      if (labelSpan) labelSpan.textContent = originalText;
     }
   }
 
-  function getReleaseByPlatform(appId, platformKey) {
-    return releases.find((item) => item.appId === appId && item.platformKey === platformKey);
+  function getAppBuilds(appId) {
+    return releases.filter((item) => item.appId === appId);
   }
 
-  function updateHeroCta() {
-    const detected = detectUserOs();
-    const heroBtn = document.getElementById('hero-primary-cta');
-    const heroLabel = document.getElementById('hero-cta-label');
-    const detectedText = document.getElementById('detected-platform-text');
+  function getSelectedBuild(appId) {
+    const builds = getAppBuilds(appId);
+    if (!builds.length) return null;
+    const preferredKey = selectedOsByApp[appId];
+    return builds.find((b) => b.platformKey === preferredKey) || builds[0];
+  }
 
-    const platformNames = {
-      windows: 'Windows',
-      macos: 'macOS',
-      linux: 'Linux',
-      android: 'Android'
-    };
-
-    if (detectedText) {
-      detectedText.textContent = `Detected platform: ${platformNames[detected] || 'Desktop'}`;
-    }
-
-    if (!heroBtn || !heroLabel) return;
-
-    if (detected === 'android') {
-      const stockAndroid = getReleaseByPlatform('stock-manager', 'android');
-      const tchat = getReleaseByPlatform('tchat', 'android');
-      const target = stockAndroid && stockAndroid.available ? stockAndroid : tchat;
-      if (target) {
-        heroBtn.setAttribute('href', target.downloadUrl);
-        heroBtn.setAttribute('download', target.filename);
-        heroBtn.classList.toggle('is-disabled', !target.available);
-        heroLabel.textContent = `Download ${target.appName} for Android`;
+  function buildAppCards() {
+    return APP_DEFINITIONS.map((app) => {
+      const builds = getAppBuilds(app.id);
+      if (activeCategoryFilter !== 'all') {
+        const hasCat = builds.some((b) => b.category === activeCategoryFilter);
+        if (!hasCat) return null;
       }
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const haystack = [
+          app.name,
+          app.categoryLabel,
+          app.description,
+          app.version,
+          ...builds.map((b) => `${b.platform} ${b.format} ${b.filename}`)
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(q)) return null;
+      }
+
+      let selected = getSelectedBuild(app.id);
+      if (activeCategoryFilter !== 'all' && selected && selected.category !== activeCategoryFilter) {
+        const matching = builds.find((b) => b.category === activeCategoryFilter);
+        if (matching) {
+          selectedOsByApp[app.id] = matching.platformKey;
+          selected = matching;
+        }
+      }
+
+      const newestTime = builds.reduce((max, b) => {
+        const t = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+        return Number.isFinite(t) && t > max ? t : max;
+      }, 0);
+
+      return { app, builds, selected, newestTime };
+    }).filter(Boolean);
+  }
+
+  function sortAppCards(cards) {
+    const sorted = cards.slice();
+    if (sortMode === 'name') {
+      sorted.sort((a, b) => a.app.name.localeCompare(b.app.name));
+    } else if (sortMode === 'newest') {
+      sorted.sort((a, b) => b.newestTime - a.newestTime);
+    } else if (sortMode === 'size-asc') {
+      sorted.sort((a, b) => (a.selected?.sizeBytes || 0) - (b.selected?.sizeBytes || 0));
+    } else if (sortMode === 'size-desc') {
+      sorted.sort((a, b) => (b.selected?.sizeBytes || 0) - (a.selected?.sizeBytes || 0));
     } else {
-      const build = getReleaseByPlatform('stock-manager', detected) || getReleaseByPlatform('stock-manager', 'windows');
-      if (build) {
-        heroBtn.setAttribute('href', build.downloadUrl);
-        heroBtn.setAttribute('download', build.filename);
-        heroBtn.classList.toggle('is-disabled', !build.available);
-        heroLabel.textContent = `Download Stock Manager for ${build.platform}`;
-      }
+      sorted.sort((a, b) => a.app.order - b.app.order);
     }
+    return sorted;
   }
 
-  function renderStockManagerPanel() {
-    const build = getReleaseByPlatform('stock-manager', activeStockOs);
-    if (!build) return;
+  function createSvgElement(tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
 
-    const filenameEl = document.getElementById('sm-filename');
-    const archEl = document.getElementById('sm-arch');
-    const sizeEl = document.getElementById('sm-size');
-    const hashEl = document.getElementById('sm-hash');
-    const btnEl = document.getElementById('sm-download-btn');
-    const btnLabelEl = document.getElementById('sm-download-label');
-    const noteEl = document.getElementById('sm-platform-note');
+  function createTileBanner(app, builds) {
+    const banner = document.createElement('div');
+    banner.className = `tile-banner ${app.bannerTheme}`;
 
-    if (filenameEl) filenameEl.textContent = build.filename;
-    if (archEl) archEl.textContent = `${build.arch} · ${build.format}`;
-    if (sizeEl) sizeEl.textContent = build.sizeFormatted;
-    if (hashEl) {
-      hashEl.textContent = build.sha256 || (build.available ? 'Direct static file' : 'Unavailable');
-      const copyBtn = hashEl.parentElement ? hashEl.parentElement.querySelector('.copy-btn') : null;
-      if (copyBtn) copyBtn.hidden = !build.sha256;
+    const iconBox = document.createElement('div');
+    iconBox.className = app.iconType === 'svg-sm' ? 'tile-icon-box tile-icon-sm' : 'tile-icon-box';
+
+    if (app.iconType === 'image') {
+      const fallback = document.createElement('div');
+      fallback.className = 'tile-icon-fallback';
+      fallback.setAttribute('aria-hidden', 'true');
+      fallback.textContent = 'TC';
+      iconBox.appendChild(fallback);
+
+      const img = document.createElement('img');
+      img.src = app.iconSrc;
+      img.alt = app.iconAlt;
+      img.className = 'tile-icon-img';
+      img.setAttribute('referrerpolicy', 'no-referrer');
+      img.addEventListener('load', () => iconBox.classList.add('has-image'));
+      img.addEventListener('error', () => { img.style.display = 'none'; });
+      iconBox.appendChild(img);
+    } else {
+      const svg = createSvgElement('svg', { viewBox: '0 0 48 48', width: '40', height: '40', 'aria-hidden': 'true' });
+      svg.appendChild(createSvgElement('rect', { x: '8', y: '24', width: '7', height: '14', rx: '2', fill: '#34d399' }));
+      svg.appendChild(createSvgElement('rect', { x: '20.5', y: '15', width: '7', height: '23', rx: '2', fill: '#38bdf8' }));
+      svg.appendChild(createSvgElement('rect', { x: '33', y: '10', width: '7', height: '28', rx: '2', fill: '#a78bfa' }));
+      iconBox.appendChild(svg);
     }
 
-    if (btnEl) {
-      btnEl.setAttribute('href', build.downloadUrl);
-      btnEl.setAttribute('download', build.filename);
-      btnEl.classList.toggle('is-disabled', !build.available);
-      btnEl.setAttribute('aria-disabled', String(!build.available));
-    }
-    if (btnLabelEl) {
-      btnLabelEl.textContent = build.available
-        ? `Download for ${build.platform}`
-        : `${build.filename} Unavailable`;
-    }
-    if (noteEl) {
-      noteEl.textContent = build.available
-        ? (PLATFORM_NOTES[build.platformKey] || '')
-        : `${build.filename} could not be reached.`;
+    const textWrap = document.createElement('div');
+    textWrap.className = 'tile-banner-text';
+
+    const kicker = document.createElement('span');
+    kicker.className = 'tile-banner-kicker';
+    kicker.textContent = app.bannerKicker;
+
+    const name = document.createElement('span');
+    name.className = 'tile-banner-name';
+    name.textContent = app.name;
+
+    const meta = document.createElement('span');
+    meta.className = 'tile-banner-meta tabular-nums';
+    meta.textContent = `v${app.version} · ${builds.map((b) => b.platform).join(', ')}`;
+
+    textWrap.appendChild(kicker);
+    textWrap.appendChild(name);
+    textWrap.appendChild(meta);
+
+    banner.appendChild(iconBox);
+    banner.appendChild(textWrap);
+    return banner;
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('app-grid');
+    const emptyState = document.getElementById('empty-state');
+    const countEl = document.getElementById('results-count');
+    if (!grid) return;
+
+    const cards = sortAppCards(buildAppCards());
+    if (countEl) {
+      countEl.textContent = cards.length === 1 ? '1 app' : `${cards.length} apps`;
     }
 
-    document.querySelectorAll('.os-tab').forEach((tab) => {
-      const isSelected = tab.dataset.os === activeStockOs;
-      tab.classList.toggle('is-active', isSelected);
-      tab.setAttribute('aria-selected', String(isSelected));
+    grid.replaceChildren();
+
+    if (!cards.length) {
+      if (emptyState) emptyState.hidden = false;
+      return;
+    }
+    if (emptyState) emptyState.hidden = true;
+
+    cards.forEach(({ app, builds, selected }) => {
+      if (!selected) return;
+
+      const article = document.createElement('article');
+      article.className = 'app-tile';
+      article.dataset.appId = app.id;
+
+      article.appendChild(createTileBanner(app, builds));
+
+      const body = document.createElement('div');
+      body.className = 'tile-body';
+
+      // Category + version row (clean unboxed text)
+      const catRow = document.createElement('div');
+      catRow.className = 'tile-category-row';
+      const cat = document.createElement('span');
+      cat.className = 'tile-category';
+      cat.textContent = app.categoryLabel;
+      const sep = document.createElement('span');
+      sep.className = 'tile-meta-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '·';
+      const ver = document.createElement('span');
+      ver.className = 'tile-version tabular-nums';
+      ver.textContent = `v${selected.version || app.version}`;
+      catRow.appendChild(cat);
+      catRow.appendChild(sep);
+      catRow.appendChild(ver);
+
+      const title = document.createElement('h2');
+      title.className = 'tile-title';
+      title.textContent = app.name;
+
+      const desc = document.createElement('p');
+      desc.className = 'tile-desc';
+      desc.textContent = app.description;
+
+      // System selector INSIDE the tile
+      const osSection = document.createElement('div');
+      osSection.className = 'tile-os-section';
+      const osLabel = document.createElement('span');
+      osLabel.className = 'tile-os-label';
+      osLabel.textContent = builds.length > 1 ? 'Select system' : 'Platform';
+      const osGroup = document.createElement('div');
+      osGroup.className = 'tile-os-group';
+      osGroup.setAttribute('role', 'group');
+      osGroup.setAttribute('aria-label', `${app.name} operating system`);
+
+      builds.forEach((b) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = b.platformKey === selected.platformKey;
+        btn.className = isActive ? 'os-choice is-active' : 'os-choice';
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.textContent = b.platform;
+        btn.addEventListener('click', () => {
+          selectedOsByApp[app.id] = b.platformKey;
+          renderGrid();
+        });
+        osGroup.appendChild(btn);
+      });
+
+      osSection.appendChild(osLabel);
+      osSection.appendChild(osGroup);
+
+      // Download button
+      const dlBtn = document.createElement('a');
+      dlBtn.className = selected.available ? 'tile-download-btn' : 'tile-download-btn is-disabled';
+      dlBtn.href = selected.downloadUrl;
+      dlBtn.setAttribute('download', selected.filename);
+      dlBtn.setAttribute('aria-disabled', String(!selected.available));
+
+      const dlIcon = createSvgElement('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' });
+      dlIcon.appendChild(createSvgElement('path', { fill: 'currentColor', d: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z' }));
+      const dlLabel = document.createElement('span');
+      dlLabel.textContent = selected.available
+        ? `Download for ${selected.platform}`
+        : `${selected.platform} Unavailable`;
+      dlBtn.appendChild(dlIcon);
+      dlBtn.appendChild(dlLabel);
+
+      // Bottom metadata row (date + size, matching reference screenshot)
+      const footer = document.createElement('div');
+      footer.className = 'tile-footer';
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'tabular-nums';
+      dateSpan.textContent = formatDate(selected.updatedAt);
+
+      const sizeSpan = document.createElement('span');
+      sizeSpan.className = 'tile-footer-size tabular-nums';
+      sizeSpan.textContent = selected.available
+        ? `${selected.format} · ${selected.sizeFormatted}`
+        : 'Unavailable';
+
+      footer.appendChild(dateSpan);
+      footer.appendChild(sizeSpan);
+
+      body.appendChild(catRow);
+      body.appendChild(title);
+      body.appendChild(desc);
+      body.appendChild(osSection);
+      body.appendChild(dlBtn);
+      body.appendChild(footer);
+
+      article.appendChild(body);
+      grid.appendChild(article);
     });
   }
 
-  function renderTChatPanel() {
-    const tchat = getReleaseByPlatform('tchat', 'android');
-    if (!tchat) return;
-
-    const sizeEl = document.getElementById('tchat-size');
-    const hashEl = document.getElementById('tchat-hash');
-    const btnEl = document.getElementById('tchat-download-btn');
-
-    if (sizeEl) sizeEl.textContent = tchat.sizeFormatted;
-    if (hashEl) {
-      hashEl.textContent = tchat.sha256 || (tchat.available ? 'Direct static file' : 'Unavailable');
-      const copyBtn = hashEl.parentElement ? hashEl.parentElement.querySelector('.copy-btn') : null;
-      if (copyBtn) copyBtn.hidden = !tchat.sha256;
-    }
-    if (btnEl) {
-      btnEl.setAttribute('href', tchat.downloadUrl);
-      btnEl.classList.toggle('is-disabled', !tchat.available);
-      btnEl.setAttribute('aria-disabled', String(!tchat.available));
-    }
-  }
-
-  function updateQuickLinks() {
-    document.querySelectorAll('[data-release-link]').forEach((link) => {
-      const id = link.getAttribute('data-release-link');
-      const match = releases.find((r) => r.id === id);
-      if (match) {
-        link.classList.toggle('is-disabled', !match.available);
-        link.setAttribute('aria-disabled', String(!match.available));
-      }
+  function setCategoryFilter(filter) {
+    activeCategoryFilter = filter || 'all';
+    document.querySelectorAll('[data-nav-filter]').forEach((link) => {
+      link.classList.toggle('is-active', link.getAttribute('data-nav-filter') === activeCategoryFilter);
     });
-
-    document.querySelectorAll('[data-size-for]').forEach((el) => {
-      const id = el.getAttribute('data-size-for');
-      const match = releases.find((r) => r.id === id);
-      if (match) {
-        el.textContent = match.sizeFormatted;
-      }
-    });
+    renderGrid();
   }
 
   async function probeStaticFiles() {
@@ -342,6 +483,7 @@
             const len = isUncompressed ? (Number(res.headers.get('content-length')) || 0) : 0;
             return {
               ...item,
+              sizeBytes: len > 0 ? len : item.sizeBytes,
               sizeFormatted: len > 0 ? formatBytes(len) : item.sizeFormatted,
               available: true
             };
@@ -373,57 +515,98 @@
         }
       }
     } catch {
-      // Static host (e.g., GitHub Pages) has no /api/releases backend
+      // Static host (GitHub Pages) has no /api/releases endpoint
     }
 
     if (!loadedFromApi) {
       await probeStaticFiles();
     }
 
-    updateHeroCta();
-    renderStockManagerPanel();
-    renderTChatPanel();
-    updateQuickLinks();
+    renderGrid();
+  }
+
+  const THEME_STORAGE_KEY = 'retarox-theme';
+
+  function applyTheme(theme) {
+    const resolved = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', resolved);
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) {
+      const nextLabel = resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      toggleBtn.setAttribute('aria-label', nextLabel);
+      toggleBtn.setAttribute('title', nextLabel);
+      toggleBtn.setAttribute('aria-pressed', String(resolved === 'light'));
+    }
+  }
+
+  function initTheme() {
+    let initial = 'dark';
+    try {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'light') {
+        initial = 'light';
+      }
+    } catch {
+      initial = 'dark';
+    }
+    applyTheme(initial);
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
   }
 
   function bindEvents() {
-    document.querySelectorAll('.os-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        activeStockOs = tab.dataset.os || 'windows';
-        renderStockManagerPanel();
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const searchForm = document.getElementById('search-form');
+    const searchInput = document.getElementById('search-input');
+    const sortSelect = document.getElementById('sort-select');
+    const resetBtn = document.getElementById('reset-search-btn');
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', toggleTheme);
+    }
+
+    if (searchForm && searchInput) {
+      searchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        searchQuery = searchInput.value.trim();
+        renderGrid();
+      });
+
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim();
+        renderGrid();
+      });
+    }
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        sortMode = sortSelect.value || 'relevance';
+        renderGrid();
+      });
+    }
+
+    if (resetBtn && searchInput) {
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        setCategoryFilter('all');
+      });
+    }
+
+    document.querySelectorAll('[data-nav-filter]').forEach((link) => {
+      link.addEventListener('click', () => {
+        setCategoryFilter(link.getAttribute('data-nav-filter') || 'all');
       });
     });
 
-    document.querySelectorAll('[data-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter || 'all';
-        document.querySelectorAll('[data-filter]').forEach((item) => {
-          const isSelected = item === btn;
-          item.classList.toggle('is-active', isSelected);
-          item.setAttribute('aria-selected', String(isSelected));
-        });
-        document.querySelectorAll('.release-card').forEach((card) => {
-          const cardCat = card.dataset.category;
-          const isStockManager = card.id === 'stock-manager';
-          const matches = filter === 'all' || cardCat === filter || (filter === 'mobile' && isStockManager);
-          card.classList.toggle('is-hidden', !matches);
-          if (filter === 'mobile' && isStockManager) {
-            activeStockOs = 'android';
-            renderStockManagerPanel();
-          }
-        });
-      });
-    });
-
-    document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-copy-target');
-        const targetEl = targetId ? document.getElementById(targetId) : null;
-        copyText(targetEl ? targetEl.textContent.trim() : '');
-      });
-    });
-
-    // Inside preview iframe, intercept downloads via fetch+Blob; on standalone static hosts let native download run
     document.addEventListener('click', (event) => {
       const anchor = event.target.closest('a[download]');
       if (!anchor) return;
@@ -439,7 +622,9 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     bindEvents();
+    renderGrid();
     loadReleases();
   });
 })();

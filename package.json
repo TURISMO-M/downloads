@@ -1,7 +1,7 @@
 {
   "name": "tchat-downloads",
-  "version": "1.31.0",
-  "description": "Official downloads hub for TURISMO-M software releases (Stock Manager and TChat)",
+  "version": "1.36.0",
+  "description": "Official downloads hub for Retarox software releases (Stock Manager and TChat)",
   "main": "server.js",
   "scripts": {
     "dev": "node server.js",

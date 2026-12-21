@@ -1,7 +1,6 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -19,7 +18,7 @@ const RELEASE_CATALOG = [
     platform: 'Windows',
     platformKey: 'windows',
     arch: 'Windows Setup (32/64-bit)',
-    format: '.exe',
+    format: 'Setup .exe',
     mimeType: 'application/vnd.microsoft.portable-executable',
     filePaths: [
       path.join(__dirname, 'Stock_Manager', 'Stock-Manager-1.1-Windows-Setup.exe')
@@ -33,7 +32,8 @@ const RELEASE_CATALOG = [
       '/stock_manager/Stock_Manager_1-0_Windows.exe',
       '/Stock_Manager_1-0_Windows.exe'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe`
+    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe`,
+    releaseDate: '2026-11-28T13:53:36Z'
   },
   {
     id: 'stock-manager-macos',
@@ -59,7 +59,8 @@ const RELEASE_CATALOG = [
       '/Stock_Manager/Stock_Manager_1-0_macOS',
       '/stock_manager/Stock_Manager_1-0_macOS'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-macOS.dmg`
+    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-macOS.dmg`,
+    releaseDate: '2026-11-28T13:53:36Z'
   },
   {
     id: 'stock-manager-linux',
@@ -69,7 +70,7 @@ const RELEASE_CATALOG = [
     category: 'desktop',
     platform: 'Linux',
     platformKey: 'linux',
-    arch: 'amd64 (Debian/Ubuntu)',
+    arch: 'Debian / Ubuntu (amd64)',
     format: '.deb',
     mimeType: 'application/vnd.debian.binary-package',
     filePaths: [
@@ -83,7 +84,8 @@ const RELEASE_CATALOG = [
       '/Stock_Manager/Stock_Manager_1-0_Linux',
       '/stock_manager/Stock_Manager_1-0_Linux'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb`
+    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb`,
+    releaseDate: '2026-11-28T13:53:36Z'
   },
   {
     id: 'stock-manager-android',
@@ -108,17 +110,17 @@ const RELEASE_CATALOG = [
       '/stock_manager/Stock_Manager_1-0_Android.apk'
     ],
     remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Android.apk`,
-    fallbackSha256: '2bdce6df4e651f544b26048c6ca4f6c12aaa2725fd3a96660b73cadc0ae7be21'
+    releaseDate: '2026-11-28T13:54:31Z'
   },
   {
     id: 'tchat-android',
     appId: 'tchat',
     appName: 'TChat',
-    version: '1.31',
+    version: '1.36.0',
     category: 'mobile',
     platform: 'Android',
     platformKey: 'android',
-    arch: 'Android 5.0+ (API 21)',
+    arch: 'Android 5.0+',
     format: '.apk',
     mimeType: 'application/vnd.android.package-archive',
     filePaths: [
@@ -128,7 +130,8 @@ const RELEASE_CATALOG = [
     downloadName: 'TChat.apk',
     downloadUrl: 'TChat/TChat.apk',
     legacyRoutes: ['/downloads/tchat/android', '/TChat.apk', '/tchat.apk', '/TChat/tchat.apk', '/tchat/tchat.apk'],
-    remoteUrl: `${GITHUB_PAGES_BASE}/TChat/TChat.apk`
+    remoteUrl: `${GITHUB_PAGES_BASE}/TChat/TChat.apk`,
+    releaseDate: '2026-12-20T21:37:43Z'
   }
 ];
 
@@ -150,20 +153,13 @@ function formatBytes(bytes) {
   return `${mb.toFixed(2)} MB`;
 }
 
-const cachedLocalMetadata = new Map();
 const cachedRemoteMetadata = new Map();
 
 async function getEntryMetadata(entry) {
   const localPath = findExistingLocalPath(entry);
   if (localPath) {
     const stat = fs.statSync(localPath);
-    const cached = cachedLocalMetadata.get(entry.id);
-    if (cached && cached.mtimeMs === stat.mtimeMs && cached.sizeBytes === stat.size) {
-      return cached.data;
-    }
-    const buffer = fs.readFileSync(localPath);
-    const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
-    const data = {
+    return {
       id: entry.id,
       appId: entry.appId,
       appName: entry.appName,
@@ -177,16 +173,13 @@ async function getEntryMetadata(entry) {
       downloadUrl: entry.downloadUrl,
       sizeBytes: stat.size,
       sizeFormatted: formatBytes(stat.size),
-      sha256,
-      updatedAt: stat.mtime.toISOString(),
+      updatedAt: entry.releaseDate || stat.mtime.toISOString(),
       source: 'local',
       available: true
     };
-    cachedLocalMetadata.set(entry.id, { mtimeMs: stat.mtimeMs, sizeBytes: stat.size, data });
-    return data;
   }
 
-  // Fallback to GitHub Pages remote check if large binary was not synced into container
+  // Fallback to GitHub Pages remote check when a large binary is not stored locally
   const cachedRemote = cachedRemoteMetadata.get(entry.id);
   if (cachedRemote && Date.now() - cachedRemote.checkedAt < 60000) {
     return cachedRemote.data;
@@ -213,8 +206,7 @@ async function getEntryMetadata(entry) {
         downloadUrl: entry.downloadUrl,
         sizeBytes: len,
         sizeFormatted: len > 0 ? formatBytes(len) : 'Available',
-        sha256: entry.fallbackSha256 || null,
-        updatedAt: headRes.headers.get('last-modified') || null,
+        updatedAt: entry.releaseDate || headRes.headers.get('last-modified') || null,
         source: 'mirror',
         available: true
       };
@@ -239,8 +231,7 @@ async function getEntryMetadata(entry) {
     downloadUrl: entry.downloadUrl,
     sizeBytes: 0,
     sizeFormatted: 'Unavailable',
-    sha256: null,
-    updatedAt: null,
+    updatedAt: entry.releaseDate || null,
     source: 'none',
     available: false
   };
@@ -261,7 +252,6 @@ async function serveReleaseEntry(req, res, entry) {
     return fs.createReadStream(localPath).pipe(res);
   }
 
-  // Stream from GitHub Pages mirror when large file is absent from local container
   try {
     const upstream = await fetch(entry.remoteUrl, {
       method: req.method === 'HEAD' ? 'HEAD' : 'GET',
@@ -290,12 +280,11 @@ app.get('/api/releases', async (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const releases = await Promise.all(RELEASE_CATALOG.map(getEntryMetadata));
   res.json({
-    publisher: 'TURISMO-M',
+    publisher: 'Retarox',
     releases
   });
 });
 
-// Handle direct static-style routes, lowercase folder aliases, and legacy routes
 for (const entry of RELEASE_CATALOG) {
   const routes = [`/${entry.downloadUrl}`, ...entry.legacyRoutes];
   app.get(routes, (req, res) => serveReleaseEntry(req, res, entry));
@@ -332,5 +321,5 @@ app.get('/', (_req, res) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`TURISMO-M Downloads listening on http://${HOST}:${PORT}`);
+  console.log(`Retarox Downloads listening on http://${HOST}:${PORT}`);
 });
