@@ -86,6 +86,61 @@
       sizeFormatted: '10.92 MB',
       updatedAt: '2026-12-20T21:37:43Z',
       available: true
+    },
+    {
+      id: 'tchat-ios',
+      appId: 'tchat',
+      appName: 'TChat',
+      version: '1.36.0',
+      category: 'mobile',
+      platform: 'iOS',
+      platformKey: 'ios',
+      arch: 'iOS IPA',
+      format: '.ipa',
+      filename: 'tchat-1.36-ios.ipa',
+      downloadUrl: 'releases/apps/tchat/tchat-1.36-ios.ipa',
+      sizeBytes: 2640616,
+      sizeFormatted: '2.52 MB',
+      updatedAt: '2026-12-27T18:36:18Z',
+      available: true
+    },
+    {
+      id: 'car-rox-android',
+      appId: 'car-rox',
+      appName: 'Car-Rox',
+      version: '',
+      category: 'mobile',
+      isGame: true,
+      platform: 'Android',
+      platformKey: 'android',
+      arch: 'Android APK',
+      format: '.apk',
+      filename: 'Car-Rox-Android.apk',
+      downloadUrl: 'releases/games/car-rox/Car-Rox-Android.apk',
+      sizeBytes: 0,
+      sizeFormatted: 'Coming soon',
+      updatedAt: null,
+      available: false,
+      comingSoon: true
+    },
+    {
+      id: 'car-rox-windows',
+      appId: 'car-rox',
+      appName: 'Car-Rox',
+      version: '',
+      category: 'desktop',
+      isGame: true,
+      platform: 'Windows',
+      platformKey: 'windows',
+      arch: 'Windows PC',
+      format: '.exe',
+      filename: 'Car-Rox-Windows.exe',
+      downloadUrl: 'releases/games/car-rox/Car-Rox-Windows.exe',
+      sizeBytes: 0,
+      sizeFormatted: 'Coming soon',
+      updatedAt: null,
+      available: false,
+      comingSoon: true
     }
   ];
 
@@ -94,6 +149,7 @@
       id: 'stock-manager',
       name: 'Stock Manager',
       categoryLabel: 'Inventory',
+      isGame: false,
       bannerKicker: 'Retarox',
       bannerTheme: 'theme-mint',
       iconType: 'svg-sm',
@@ -105,22 +161,36 @@
       id: 'tchat',
       name: 'TChat',
       categoryLabel: 'Messaging',
+      isGame: false,
       bannerKicker: 'Retarox',
       bannerTheme: 'theme-cream',
       iconType: 'image',
       iconSrc: 'app_icon.png',
       iconAlt: 'TChat app icon',
       version: '1.36.0',
-      description: 'Fast, lightweight Android messaging app built for clean real-time conversations.',
+      description: 'Fast, lightweight messaging app for Android and iOS built for clean real-time conversations.',
       order: 2
+    },
+    {
+      id: 'car-rox',
+      name: 'Car-Rox',
+      categoryLabel: 'Game',
+      isGame: true,
+      bannerKicker: 'Retarox',
+      bannerTheme: 'theme-blue',
+      iconType: 'svg-car',
+      version: '',
+      description: 'Fast-paced racing game coming soon for Android and Windows.',
+      order: 3
     }
   ];
 
   let releases = FALLBACK_RELEASES.slice();
   const detectedOs = detectUserOs();
   const selectedOsByApp = {
-    'stock-manager': detectedOs,
-    tchat: 'android'
+    'stock-manager': detectedOs === 'ios' ? 'windows' : detectedOs,
+    tchat: detectedOs === 'ios' ? 'ios' : 'android',
+    'car-rox': detectedOs === 'android' ? 'android' : 'windows'
   };
   let activeCategoryFilter = 'all';
   let searchQuery = '';
@@ -131,6 +201,7 @@
     const ua = navigator.userAgent || '';
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
     const combined = `${ua} ${platform}`.toLowerCase();
+    if (/iphone|ipad|ipod/.test(combined)) return 'ios';
     if (combined.includes('android')) return 'android';
     if (combined.includes('mac')) return 'macos';
     if (combined.includes('linux')) return 'linux';
@@ -225,7 +296,9 @@
   function buildAppCards() {
     return APP_DEFINITIONS.map((app) => {
       const builds = getAppBuilds(app.id);
-      if (activeCategoryFilter !== 'all') {
+      if (activeCategoryFilter === 'games') {
+        if (!app.isGame) return null;
+      } else if (activeCategoryFilter !== 'all') {
         const hasCat = builds.some((b) => b.category === activeCategoryFilter);
         if (!hasCat) return null;
       }
@@ -235,6 +308,7 @@
         const haystack = [
           app.name,
           app.categoryLabel,
+          app.isGame ? 'game' : 'app',
           app.description,
           app.version,
           ...builds.map((b) => `${b.platform} ${b.format} ${b.filename}`)
@@ -243,7 +317,7 @@
       }
 
       let selected = getSelectedBuild(app.id);
-      if (activeCategoryFilter !== 'all' && selected && selected.category !== activeCategoryFilter) {
+      if (activeCategoryFilter !== 'all' && activeCategoryFilter !== 'games' && selected && selected.category !== activeCategoryFilter) {
         const matching = builds.find((b) => b.category === activeCategoryFilter);
         if (matching) {
           selectedOsByApp[app.id] = matching.platformKey;
@@ -304,6 +378,28 @@
       img.addEventListener('load', () => iconBox.classList.add('has-image'));
       img.addEventListener('error', () => { img.style.display = 'none'; });
       iconBox.appendChild(img);
+    } else if (app.iconType === 'svg-car') {
+      const svg = createSvgElement('svg', { viewBox: '0 0 48 48', width: '42', height: '42', 'aria-hidden': 'true' });
+      svg.appendChild(createSvgElement('path', {
+        d: 'M10 27l3.5-8.5A4 4 0 0 1 17.2 16h13.6a4 4 0 0 1 3.7 2.5L38 27',
+        fill: 'none',
+        stroke: '#60a5fa',
+        'stroke-width': '2.6',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }));
+      svg.appendChild(createSvgElement('rect', {
+        x: '7',
+        y: '25',
+        width: '34',
+        height: '10',
+        rx: '4',
+        fill: '#2563eb'
+      }));
+      svg.appendChild(createSvgElement('circle', { cx: '14.5', cy: '35', r: '3.8', fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': '2' }));
+      svg.appendChild(createSvgElement('circle', { cx: '33.5', cy: '35', r: '3.8', fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': '2' }));
+      svg.appendChild(createSvgElement('rect', { x: '35', y: '28', width: '4', height: '2.5', rx: '1', fill: '#fde047' }));
+      iconBox.appendChild(svg);
     } else {
       const svg = createSvgElement('svg', { viewBox: '0 0 48 48', width: '40', height: '40', 'aria-hidden': 'true' });
       svg.appendChild(createSvgElement('rect', { x: '8', y: '24', width: '7', height: '14', rx: '2', fill: '#34d399' }));
@@ -325,7 +421,8 @@
 
     const meta = document.createElement('span');
     meta.className = 'tile-banner-meta tabular-nums';
-    meta.textContent = `v${app.version} · ${builds.map((b) => b.platform).join(', ')}`;
+    const platformList = builds.map((b) => b.platform).join(', ');
+    meta.textContent = app.version ? `v${app.version} · ${platformList}` : platformList;
 
     textWrap.appendChild(kicker);
     textWrap.appendChild(name);
@@ -344,7 +441,11 @@
 
     const cards = sortAppCards(buildAppCards());
     if (countEl) {
-      countEl.textContent = cards.length === 1 ? '1 app' : `${cards.length} apps`;
+      if (activeCategoryFilter === 'games') {
+        countEl.textContent = cards.length === 1 ? '1 game' : `${cards.length} games`;
+      } else {
+        countEl.textContent = cards.length === 1 ? '1 item' : `${cards.length} items`;
+      }
     }
 
     grid.replaceChildren();
@@ -373,16 +474,19 @@
       const cat = document.createElement('span');
       cat.className = 'tile-category';
       cat.textContent = app.categoryLabel;
-      const sep = document.createElement('span');
-      sep.className = 'tile-meta-sep';
-      sep.setAttribute('aria-hidden', 'true');
-      sep.textContent = '·';
-      const ver = document.createElement('span');
-      ver.className = 'tile-version tabular-nums';
-      ver.textContent = `v${selected.version || app.version}`;
       catRow.appendChild(cat);
-      catRow.appendChild(sep);
-      catRow.appendChild(ver);
+      const displayVersion = selected.version || app.version;
+      if (displayVersion) {
+        const sep = document.createElement('span');
+        sep.className = 'tile-meta-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = '·';
+        const ver = document.createElement('span');
+        ver.className = 'tile-version tabular-nums';
+        ver.textContent = `v${displayVersion}`;
+        catRow.appendChild(sep);
+        catRow.appendChild(ver);
+      }
 
       const title = document.createElement('h2');
       title.className = 'tile-title';
@@ -423,17 +527,23 @@
       // Download button
       const dlBtn = document.createElement('a');
       dlBtn.className = selected.available ? 'tile-download-btn' : 'tile-download-btn is-disabled';
-      dlBtn.href = selected.downloadUrl;
-      dlBtn.setAttribute('download', selected.filename);
+      dlBtn.href = selected.available ? selected.downloadUrl : '#';
+      if (selected.available) {
+        dlBtn.setAttribute('download', selected.filename);
+      }
       dlBtn.setAttribute('aria-disabled', String(!selected.available));
 
-      const dlIcon = createSvgElement('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' });
-      dlIcon.appendChild(createSvgElement('path', { fill: 'currentColor', d: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z' }));
       const dlLabel = document.createElement('span');
-      dlLabel.textContent = selected.available
-        ? `Download for ${selected.platform}`
-        : `${selected.platform} Unavailable`;
-      dlBtn.appendChild(dlIcon);
+      if (selected.available) {
+        const dlIcon = createSvgElement('svg', { viewBox: '0 0 24 24', width: '18', height: '18', 'aria-hidden': 'true' });
+        dlIcon.appendChild(createSvgElement('path', { fill: 'currentColor', d: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z' }));
+        dlBtn.appendChild(dlIcon);
+        dlLabel.textContent = `Download for ${selected.platform}`;
+      } else if (selected.comingSoon) {
+        dlLabel.textContent = `${selected.platform} · Coming soon`;
+      } else {
+        dlLabel.textContent = `${selected.platform} Unavailable`;
+      }
       dlBtn.appendChild(dlLabel);
 
       // Bottom metadata row (date + size, matching reference screenshot)
@@ -441,13 +551,17 @@
       footer.className = 'tile-footer';
       const dateSpan = document.createElement('span');
       dateSpan.className = 'tabular-nums';
-      dateSpan.textContent = formatDate(selected.updatedAt);
+      dateSpan.textContent = selected.comingSoon ? 'In progress' : formatDate(selected.updatedAt);
 
       const sizeSpan = document.createElement('span');
       sizeSpan.className = 'tile-footer-size tabular-nums';
-      sizeSpan.textContent = selected.available
-        ? `${selected.format} · ${selected.sizeFormatted}`
-        : 'Unavailable';
+      if (selected.available) {
+        sizeSpan.textContent = `${selected.format} · ${selected.sizeFormatted}`;
+      } else if (selected.comingSoon) {
+        sizeSpan.textContent = `${selected.format} · Coming soon`;
+      } else {
+        sizeSpan.textContent = 'Unavailable';
+      }
 
       footer.appendChild(dateSpan);
       footer.appendChild(sizeSpan);
@@ -490,6 +604,9 @@
           }
           if (res.status === 405 || res.status === 501) {
             return { ...item, available: true };
+          }
+          if (item.comingSoon) {
+            return item;
           }
           return { ...item, available: false };
         } catch {

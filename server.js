@@ -157,13 +157,121 @@ const RELEASE_CATALOG = [
       `${GITHUB_PAGES_BASE}/TChat/TChat.apk`
     ],
     releaseDate: '2026-12-20T21:37:43Z'
+  },
+  {
+    id: 'tchat-ios',
+    appId: 'tchat',
+    appName: 'TChat',
+    version: '1.36.0',
+    category: 'mobile',
+    platform: 'iOS',
+    platformKey: 'ios',
+    arch: 'iOS IPA',
+    format: '.ipa',
+    mimeType: 'application/octet-stream',
+    filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'tchat', 'tchat-1.36-ios.ipa'),
+      path.join(__dirname, 'releases', 'apps', 'tchat', 'TChat.ipa')
+    ],
+    downloadName: 'tchat-1.36-ios.ipa',
+    downloadUrl: 'releases/apps/tchat/tchat-1.36-ios.ipa',
+    legacyRoutes: ['/downloads/tchat/ios', '/releases/apps/tchat/TChat.ipa'],
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/tchat/tchat-1.36-ios.ipa`
+    ],
+    releaseDate: '2026-12-27T18:36:18Z'
+  },
+  {
+    id: 'car-rox-android',
+    appId: 'car-rox',
+    appName: 'Car-Rox',
+    version: '',
+    category: 'mobile',
+    isGame: true,
+    platform: 'Android',
+    platformKey: 'android',
+    arch: 'Android APK',
+    format: '.apk',
+    mimeType: 'application/vnd.android.package-archive',
+    filePaths: [
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Android.apk'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox-android.apk'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox.apk'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox.apk')
+    ],
+    scanDir: path.join(__dirname, 'releases', 'games', 'car-rox'),
+    scanUrlPrefix: 'releases/games/car-rox',
+    extensions: ['.apk'],
+    downloadName: 'Car-Rox-Android.apk',
+    downloadUrl: 'releases/games/car-rox/Car-Rox-Android.apk',
+    legacyRoutes: ['/downloads/car-rox/android'],
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Android.apk`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox-android.apk`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox.apk`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox.apk`
+    ],
+    releaseDate: null,
+    comingSoon: true
+  },
+  {
+    id: 'car-rox-windows',
+    appId: 'car-rox',
+    appName: 'Car-Rox',
+    version: '',
+    category: 'desktop',
+    isGame: true,
+    platform: 'Windows',
+    platformKey: 'windows',
+    arch: 'Windows PC',
+    format: '.exe',
+    mimeType: 'application/vnd.microsoft.portable-executable',
+    filePaths: [
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Windows.exe'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox-windows.exe'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Windows-Setup.exe'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox.exe'),
+      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox.exe')
+    ],
+    scanDir: path.join(__dirname, 'releases', 'games', 'car-rox'),
+    scanUrlPrefix: 'releases/games/car-rox',
+    extensions: ['.exe', '.zip'],
+    downloadName: 'Car-Rox-Windows.exe',
+    downloadUrl: 'releases/games/car-rox/Car-Rox-Windows.exe',
+    legacyRoutes: ['/downloads/car-rox/windows'],
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Windows.exe`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox-windows.exe`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Windows-Setup.exe`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox.exe`,
+      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox.exe`
+    ],
+    releaseDate: null,
+    comingSoon: true
   }
 ];
 
 function findExistingLocalPath(entry) {
   for (const candidate of entry.filePaths) {
     if (fs.existsSync(candidate)) {
-      return candidate;
+      return { filePath: candidate, filename: path.basename(candidate), downloadUrl: entry.downloadUrl };
+    }
+  }
+  if (entry.scanDir && Array.isArray(entry.extensions) && fs.existsSync(entry.scanDir)) {
+    const files = fs.readdirSync(entry.scanDir);
+    for (const file of files) {
+      if (file.startsWith('.')) continue;
+      const ext = path.extname(file).toLowerCase();
+      if (entry.extensions.includes(ext)) {
+        const fullPath = path.join(entry.scanDir, file);
+        if (fs.statSync(fullPath).isFile()) {
+          return {
+            filePath: fullPath,
+            filename: file,
+            downloadUrl: `${entry.scanUrlPrefix}/${encodeURIComponent(file)}`
+          };
+        }
+      }
     }
   }
   return null;
@@ -188,26 +296,29 @@ function formatBytes(bytes) {
 const cachedRemoteMetadata = new Map();
 
 async function getEntryMetadata(entry) {
-  const localPath = findExistingLocalPath(entry);
-  if (localPath) {
-    const stat = fs.statSync(localPath);
+  const localMatch = findExistingLocalPath(entry);
+  if (localMatch) {
+    const stat = fs.statSync(localMatch.filePath);
+    const detectedFormat = entry.scanDir ? path.extname(localMatch.filename).toLowerCase() || entry.format : entry.format;
     return {
       id: entry.id,
       appId: entry.appId,
       appName: entry.appName,
       version: entry.version,
       category: entry.category,
+      isGame: Boolean(entry.isGame),
       platform: entry.platform,
       platformKey: entry.platformKey,
       arch: entry.arch,
-      format: entry.format,
-      filename: entry.downloadName,
-      downloadUrl: entry.downloadUrl,
+      format: detectedFormat,
+      filename: localMatch.filename,
+      downloadUrl: localMatch.downloadUrl,
       sizeBytes: stat.size,
       sizeFormatted: formatBytes(stat.size),
       updatedAt: entry.releaseDate || stat.mtime.toISOString(),
       source: 'local',
-      available: true
+      available: true,
+      comingSoon: false
     };
   }
 
@@ -225,23 +336,26 @@ async function getEntryMetadata(entry) {
       });
       if (headRes.ok) {
         const len = Number(headRes.headers.get('content-length')) || 0;
+        const remoteName = path.basename(new URL(remoteUrl).pathname);
         const data = {
           id: entry.id,
           appId: entry.appId,
           appName: entry.appName,
           version: entry.version,
           category: entry.category,
+          isGame: Boolean(entry.isGame),
           platform: entry.platform,
           platformKey: entry.platformKey,
           arch: entry.arch,
           format: entry.format,
-          filename: entry.downloadName,
-          downloadUrl: entry.downloadUrl,
+          filename: remoteName || entry.downloadName,
+          downloadUrl: entry.scanUrlPrefix ? `${entry.scanUrlPrefix}/${remoteName}` : entry.downloadUrl,
           sizeBytes: len,
           sizeFormatted: len > 0 ? formatBytes(len) : 'Available',
           updatedAt: entry.releaseDate || headRes.headers.get('last-modified') || null,
           source: 'mirror',
-          available: true
+          available: true,
+          comingSoon: false
         };
         cachedRemoteMetadata.set(entry.id, { checkedAt: Date.now(), data });
         return data;
@@ -257,6 +371,7 @@ async function getEntryMetadata(entry) {
     appName: entry.appName,
     version: entry.version,
     category: entry.category,
+    isGame: Boolean(entry.isGame),
     platform: entry.platform,
     platformKey: entry.platformKey,
     arch: entry.arch,
@@ -264,26 +379,27 @@ async function getEntryMetadata(entry) {
     filename: entry.downloadName,
     downloadUrl: entry.downloadUrl,
     sizeBytes: 0,
-    sizeFormatted: 'Unavailable',
+    sizeFormatted: entry.comingSoon ? 'Coming soon' : 'Unavailable',
     updatedAt: entry.releaseDate || null,
     source: 'none',
-    available: false
+    available: false,
+    comingSoon: Boolean(entry.comingSoon)
   };
 }
 
 async function serveReleaseEntry(req, res, entry) {
-  const localPath = findExistingLocalPath(entry);
-  if (localPath) {
-    const stat = fs.statSync(localPath);
+  const localMatch = findExistingLocalPath(entry);
+  if (localMatch) {
+    const stat = fs.statSync(localMatch.filePath);
     res.setHeader('Content-Type', entry.mimeType || 'application/octet-stream');
     res.setHeader('Content-Length', String(stat.size));
-    res.setHeader('Content-Disposition', `attachment; filename="${entry.downloadName}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${localMatch.filename}"`);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (req.method === 'HEAD') {
       return res.status(200).end();
     }
-    return fs.createReadStream(localPath).pipe(res);
+    return fs.createReadStream(localMatch.filePath).pipe(res);
   }
 
   for (const remoteUrl of getRemoteCandidates(entry)) {
@@ -296,9 +412,10 @@ async function serveReleaseEntry(req, res, entry) {
         continue;
       }
       const len = upstream.headers.get('content-length');
+      const remoteName = path.basename(new URL(remoteUrl).pathname) || entry.downloadName;
       res.setHeader('Content-Type', entry.mimeType || 'application/octet-stream');
       if (len) res.setHeader('Content-Length', len);
-      res.setHeader('Content-Disposition', `attachment; filename="${entry.downloadName}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${remoteName}"`);
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       if (req.method === 'HEAD' || !upstream.body) {

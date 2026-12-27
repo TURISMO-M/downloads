@@ -19,9 +19,9 @@
   --banner-name: #f8fafc;
   --banner-meta: #94a3b8;
   --icon-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  --accent-coral: #e95249;
-  --accent-coral-hover: #f06057;
-  --search-shadow: 0 8px 20px rgba(233, 82, 73, 0.24);
+  --accent-coral: #2563eb;
+  --accent-coral-hover: #3b82f6;
+  --search-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
   --focus-ring: rgba(139, 127, 247, 0.25);
   --os-active-bg: #f1f5f9;
   --os-active-text: #0b0f17;
@@ -59,9 +59,9 @@ html[data-theme="light"] {
   --banner-name: #0f172a;
   --banner-meta: #475569;
   --icon-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
-  --accent-coral: #e95249;
-  --accent-coral-hover: #d84037;
-  --search-shadow: 0 8px 18px rgba(233, 82, 73, 0.28);
+  --accent-coral: #2563eb;
+  --accent-coral-hover: #1d4ed8;
+  --search-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
   --focus-ring: rgba(91, 78, 230, 0.12);
   --os-active-bg: #111827;
   --os-active-text: #ffffff;

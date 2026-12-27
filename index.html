@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Retarox — Software Downloads</title>
-    <meta name="description" content="Official downloads from Retarox. Get Stock Manager v1.1 for Windows, macOS, Linux, and Android, and TChat v1.36.0 for Android.">
+    <meta name="description" content="Official downloads from Retarox. Get Stock Manager v1.1 for Windows, macOS, Linux, and Android, TChat v1.36.0 for Android and iOS, and Car-Rox.">
     <meta property="og:title" content="Retarox — Software Downloads">
-    <meta property="og:description" content="Download Stock Manager v1.1 and TChat v1.36.0 directly from Retarox.">
+    <meta property="og:description" content="Download Stock Manager v1.1, TChat v1.36.0 (Android & iOS), and Car-Rox directly from Retarox.">
     <script>
         (function () {
             try {
@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2.1">
+    <link rel="stylesheet" href="styles.css?v=2.3">
 </head>
 <body>
     <header class="site-header">
@@ -28,9 +28,10 @@
             <a href="#top" class="brand-wordmark">Retarox</a>
 
             <nav class="site-nav" aria-label="Primary navigation">
-                <a href="#collection" class="nav-link is-active" data-nav-filter="all">All Apps</a>
+                <a href="#collection" class="nav-link is-active" data-nav-filter="all">All</a>
                 <a href="#collection" class="nav-link" data-nav-filter="desktop">Desktop</a>
                 <a href="#collection" class="nav-link" data-nav-filter="mobile">Mobile</a>
+                <a href="#collection" class="nav-link" data-nav-filter="games">Games</a>
             </nav>
 
             <div class="header-action">
@@ -61,8 +62,8 @@
                         type="search"
                         id="search-input"
                         class="search-input"
-                        placeholder="Search apps, platforms, or categories..."
-                        aria-label="Search apps"
+                        placeholder="Search apps, games, or platforms..."
+                        aria-label="Search apps and games"
                     >
                 </div>
                 <button type="submit" class="search-submit-btn">
@@ -79,7 +80,7 @@
                     <div class="collection-heading-group">
                         <h1 class="collection-label">Your collection</h1>
                         <span class="collection-sep" aria-hidden="true">·</span>
-                        <span class="collection-count tabular-nums" id="results-count">2 apps</span>
+                        <span class="collection-count tabular-nums" id="results-count">3 items</span>
                     </div>
 
                     <div class="sort-control">
@@ -102,8 +103,8 @@
                 <!-- Empty Search State -->
                 <div class="empty-state" id="empty-state" hidden>
                     <p class="empty-title">No matching apps found</p>
-                    <p class="empty-desc">Try searching for Stock Manager, TChat, Windows, macOS, Linux, or Android.</p>
-                    <button type="button" class="btn-reset" id="reset-search-btn">Show all apps</button>
+                    <p class="empty-desc">Try searching for Stock Manager, TChat, Car-Rox, Windows, macOS, Linux, Android, or iOS.</p>
+                    <button type="button" class="btn-reset" id="reset-search-btn">Show all items</button>
                 </div>
             </section>
         </div>
@@ -117,9 +118,10 @@
             </div>
 
             <div class="footer-links">
-                <a href="#collection" data-nav-filter="all">All Apps</a>
+                <a href="#collection" data-nav-filter="all">All</a>
                 <a href="#collection" data-nav-filter="desktop">Desktop</a>
                 <a href="#collection" data-nav-filter="mobile">Mobile</a>
+                <a href="#collection" data-nav-filter="games">Games</a>
                 <a href="https://github.com/TURISMO-M/downloads" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
         </div>
@@ -127,6 +129,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="app.js?v=2.2"></script>
+    <script src="app.js?v=2.3"></script>
 </body>
 </html>
