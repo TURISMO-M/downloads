@@ -21,18 +21,23 @@ const RELEASE_CATALOG = [
     format: 'Setup .exe',
     mimeType: 'application/vnd.microsoft.portable-executable',
     filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'stock-manager', 'Stock-Manager-1.1-Windows-Setup.exe'),
       path.join(__dirname, 'Stock_Manager', 'Stock-Manager-1.1-Windows-Setup.exe')
     ],
     downloadName: 'Stock-Manager-1.1-Windows-Setup.exe',
-    downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe',
+    downloadUrl: 'releases/apps/stock-manager/Stock-Manager-1.1-Windows-Setup.exe',
     legacyRoutes: [
+      '/Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe',
       '/downloads/stock-manager/windows',
       '/stock_manager/Stock-Manager-1.1-Windows-Setup.exe',
       '/Stock_Manager/Stock_Manager_1-0_Windows.exe',
       '/stock_manager/Stock_Manager_1-0_Windows.exe',
       '/Stock_Manager_1-0_Windows.exe'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe`,
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/stock-manager/Stock-Manager-1.1-Windows-Setup.exe`,
+      `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Windows-Setup.exe`
+    ],
     releaseDate: '2026-11-28T13:53:36Z'
   },
   {
@@ -47,11 +52,13 @@ const RELEASE_CATALOG = [
     format: '.dmg',
     mimeType: 'application/x-apple-diskimage',
     filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'stock-manager', 'Stock-Manager-1.1-macOS.dmg'),
       path.join(__dirname, 'Stock_Manager', 'Stock-Manager-1.1-macOS.dmg')
     ],
     downloadName: 'Stock-Manager-1.1-macOS.dmg',
-    downloadUrl: 'Stock_Manager/Stock-Manager-1.1-macOS.dmg',
+    downloadUrl: 'releases/apps/stock-manager/Stock-Manager-1.1-macOS.dmg',
     legacyRoutes: [
+      '/Stock_Manager/Stock-Manager-1.1-macOS.dmg',
       '/downloads/stock-manager/macos',
       '/stock_manager/Stock-Manager-1.1-macOS.dmg',
       '/Stock_Manager/Stock_Manager_1-0_macOS.dmg',
@@ -59,7 +66,10 @@ const RELEASE_CATALOG = [
       '/Stock_Manager/Stock_Manager_1-0_macOS',
       '/stock_manager/Stock_Manager_1-0_macOS'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-macOS.dmg`,
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/stock-manager/Stock-Manager-1.1-macOS.dmg`,
+      `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-macOS.dmg`
+    ],
     releaseDate: '2026-11-28T13:53:36Z'
   },
   {
@@ -74,17 +84,22 @@ const RELEASE_CATALOG = [
     format: '.deb',
     mimeType: 'application/vnd.debian.binary-package',
     filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'stock-manager', 'Stock-Manager-1.1-Linux-amd64.deb'),
       path.join(__dirname, 'Stock_Manager', 'Stock-Manager-1.1-Linux-amd64.deb')
     ],
     downloadName: 'Stock-Manager-1.1-Linux-amd64.deb',
-    downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb',
+    downloadUrl: 'releases/apps/stock-manager/Stock-Manager-1.1-Linux-amd64.deb',
     legacyRoutes: [
+      '/Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb',
       '/downloads/stock-manager/linux',
       '/stock_manager/Stock-Manager-1.1-Linux-amd64.deb',
       '/Stock_Manager/Stock_Manager_1-0_Linux',
       '/stock_manager/Stock_Manager_1-0_Linux'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb`,
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/stock-manager/Stock-Manager-1.1-Linux-amd64.deb`,
+      `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Linux-amd64.deb`
+    ],
     releaseDate: '2026-11-28T13:53:36Z'
   },
   {
@@ -99,17 +114,22 @@ const RELEASE_CATALOG = [
     format: '.apk',
     mimeType: 'application/vnd.android.package-archive',
     filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'stock-manager', 'Stock-Manager-1.1-Android.apk'),
       path.join(__dirname, 'Stock_Manager', 'Stock-Manager-1.1-Android.apk')
     ],
     downloadName: 'Stock-Manager-1.1-Android.apk',
-    downloadUrl: 'Stock_Manager/Stock-Manager-1.1-Android.apk',
+    downloadUrl: 'releases/apps/stock-manager/Stock-Manager-1.1-Android.apk',
     legacyRoutes: [
+      '/Stock_Manager/Stock-Manager-1.1-Android.apk',
       '/downloads/stock-manager/android',
       '/stock_manager/Stock-Manager-1.1-Android.apk',
       '/Stock_Manager/Stock_Manager_1-0_Android.apk',
       '/stock_manager/Stock_Manager_1-0_Android.apk'
     ],
-    remoteUrl: `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Android.apk`,
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/stock-manager/Stock-Manager-1.1-Android.apk`,
+      `${GITHUB_PAGES_BASE}/Stock_Manager/Stock-Manager-1.1-Android.apk`
+    ],
     releaseDate: '2026-11-28T13:54:31Z'
   },
   {
@@ -124,13 +144,18 @@ const RELEASE_CATALOG = [
     format: '.apk',
     mimeType: 'application/vnd.android.package-archive',
     filePaths: [
+      path.join(__dirname, 'releases', 'apps', 'tchat', 'TChat.apk'),
+      path.join(__dirname, 'releases', 'apps', 'tchat', 'tchat.apk'),
       path.join(__dirname, 'TChat', 'TChat.apk'),
       path.join(__dirname, 'TChat', 'tchat.apk')
     ],
     downloadName: 'TChat.apk',
-    downloadUrl: 'TChat/TChat.apk',
-    legacyRoutes: ['/downloads/tchat/android', '/TChat.apk', '/tchat.apk', '/TChat/tchat.apk', '/tchat/tchat.apk'],
-    remoteUrl: `${GITHUB_PAGES_BASE}/TChat/TChat.apk`,
+    downloadUrl: 'releases/apps/tchat/TChat.apk',
+    legacyRoutes: ['/TChat/TChat.apk', '/downloads/tchat/android', '/TChat.apk', '/tchat.apk', '/TChat/tchat.apk', '/tchat/tchat.apk'],
+    remoteUrls: [
+      `${GITHUB_PAGES_BASE}/releases/apps/tchat/TChat.apk`,
+      `${GITHUB_PAGES_BASE}/TChat/TChat.apk`
+    ],
     releaseDate: '2026-12-20T21:37:43Z'
   }
 ];
@@ -142,6 +167,13 @@ function findExistingLocalPath(entry) {
     }
   }
   return null;
+}
+
+function getRemoteCandidates(entry) {
+  if (Array.isArray(entry.remoteUrls) && entry.remoteUrls.length > 0) {
+    return entry.remoteUrls;
+  }
+  return entry.remoteUrl ? [entry.remoteUrl] : [];
 }
 
 function formatBytes(bytes) {
@@ -185,36 +217,38 @@ async function getEntryMetadata(entry) {
     return cachedRemote.data;
   }
 
-  try {
-    const headRes = await fetch(entry.remoteUrl, {
-      method: 'HEAD',
-      headers: { 'Accept-Encoding': 'identity' }
-    });
-    if (headRes.ok) {
-      const len = Number(headRes.headers.get('content-length')) || 0;
-      const data = {
-        id: entry.id,
-        appId: entry.appId,
-        appName: entry.appName,
-        version: entry.version,
-        category: entry.category,
-        platform: entry.platform,
-        platformKey: entry.platformKey,
-        arch: entry.arch,
-        format: entry.format,
-        filename: entry.downloadName,
-        downloadUrl: entry.downloadUrl,
-        sizeBytes: len,
-        sizeFormatted: len > 0 ? formatBytes(len) : 'Available',
-        updatedAt: entry.releaseDate || headRes.headers.get('last-modified') || null,
-        source: 'mirror',
-        available: true
-      };
-      cachedRemoteMetadata.set(entry.id, { checkedAt: Date.now(), data });
-      return data;
+  for (const remoteUrl of getRemoteCandidates(entry)) {
+    try {
+      const headRes = await fetch(remoteUrl, {
+        method: 'HEAD',
+        headers: { 'Accept-Encoding': 'identity' }
+      });
+      if (headRes.ok) {
+        const len = Number(headRes.headers.get('content-length')) || 0;
+        const data = {
+          id: entry.id,
+          appId: entry.appId,
+          appName: entry.appName,
+          version: entry.version,
+          category: entry.category,
+          platform: entry.platform,
+          platformKey: entry.platformKey,
+          arch: entry.arch,
+          format: entry.format,
+          filename: entry.downloadName,
+          downloadUrl: entry.downloadUrl,
+          sizeBytes: len,
+          sizeFormatted: len > 0 ? formatBytes(len) : 'Available',
+          updatedAt: entry.releaseDate || headRes.headers.get('last-modified') || null,
+          source: 'mirror',
+          available: true
+        };
+        cachedRemoteMetadata.set(entry.id, { checkedAt: Date.now(), data });
+        return data;
+      }
+    } catch {
+      // Try next candidate URL
     }
-  } catch {
-    // Ignore outbound error and return unavailable
   }
 
   return {
@@ -252,28 +286,32 @@ async function serveReleaseEntry(req, res, entry) {
     return fs.createReadStream(localPath).pipe(res);
   }
 
-  try {
-    const upstream = await fetch(entry.remoteUrl, {
-      method: req.method === 'HEAD' ? 'HEAD' : 'GET',
-      headers: { 'Accept-Encoding': 'identity' }
-    });
-    if (!upstream.ok) {
-      return res.status(404).json({ error: `${entry.downloadName} was not found.` });
+  for (const remoteUrl of getRemoteCandidates(entry)) {
+    try {
+      const upstream = await fetch(remoteUrl, {
+        method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: { 'Accept-Encoding': 'identity' }
+      });
+      if (!upstream.ok) {
+        continue;
+      }
+      const len = upstream.headers.get('content-length');
+      res.setHeader('Content-Type', entry.mimeType || 'application/octet-stream');
+      if (len) res.setHeader('Content-Length', len);
+      res.setHeader('Content-Disposition', `attachment; filename="${entry.downloadName}"`);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      if (req.method === 'HEAD' || !upstream.body) {
+        return res.status(200).end();
+      }
+      const { Readable } = require('stream');
+      return Readable.fromWeb(upstream.body).pipe(res);
+    } catch {
+      // Try next candidate URL
     }
-    const len = upstream.headers.get('content-length');
-    res.setHeader('Content-Type', entry.mimeType || 'application/octet-stream');
-    if (len) res.setHeader('Content-Length', len);
-    res.setHeader('Content-Disposition', `attachment; filename="${entry.downloadName}"`);
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    if (req.method === 'HEAD' || !upstream.body) {
-      return res.status(200).end();
-    }
-    const { Readable } = require('stream');
-    return Readable.fromWeb(upstream.body).pipe(res);
-  } catch {
-    return res.status(404).json({ error: `${entry.downloadName} was not found.` });
   }
+
+  return res.status(404).json({ error: `${entry.downloadName} was not found.` });
 }
 
 app.get('/api/releases', async (_req, res) => {
