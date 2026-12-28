@@ -108,39 +108,39 @@
       id: 'car-rox-android',
       appId: 'car-rox',
       appName: 'Car-Rox',
-      version: '',
+      version: '1.0',
       category: 'mobile',
       isGame: true,
       platform: 'Android',
       platformKey: 'android',
       arch: 'Android APK',
       format: '.apk',
-      filename: 'Car-Rox-Android.apk',
-      downloadUrl: 'releases/games/car-rox/Car-Rox-Android.apk',
-      sizeBytes: 0,
-      sizeFormatted: 'Coming soon',
-      updatedAt: null,
-      available: false,
-      comingSoon: true
+      filename: 'Car-Rox-Android-1.0.apk',
+      downloadUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Android-1.0.apk',
+      sizeBytes: 5050951,
+      sizeFormatted: '4.82 MB',
+      updatedAt: '2026-12-28T17:55:15Z',
+      available: true,
+      comingSoon: false
     },
     {
       id: 'car-rox-windows',
       appId: 'car-rox',
       appName: 'Car-Rox',
-      version: '',
+      version: '1.0',
       category: 'desktop',
       isGame: true,
       platform: 'Windows',
       platformKey: 'windows',
       arch: 'Windows PC',
       format: '.exe',
-      filename: 'Car-Rox-Windows.exe',
-      downloadUrl: 'releases/games/car-rox/Car-Rox-Windows.exe',
-      sizeBytes: 0,
-      sizeFormatted: 'Coming soon',
-      updatedAt: null,
-      available: false,
-      comingSoon: true
+      filename: 'Car-Rox-Windows-1.0.exe',
+      downloadUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Windows-1.0.exe',
+      sizeBytes: 154457050,
+      sizeFormatted: '147.30 MB',
+      updatedAt: '2026-12-28T17:51:16Z',
+      available: true,
+      comingSoon: false
     }
   ];
 
@@ -179,8 +179,8 @@
       bannerKicker: 'Retarox',
       bannerTheme: 'theme-blue',
       iconType: 'svg-car',
-      version: '',
-      description: 'Fast-paced racing game coming soon for Android and Windows.',
+      version: '1.0',
+      description: 'Fast-paced racing game available for Android and Windows.',
       order: 3
     }
   ];
@@ -526,10 +526,15 @@
 
       // Download button
       const dlBtn = document.createElement('a');
+      const isExternal = selected.available && /^https?:\/\//i.test(selected.downloadUrl);
       dlBtn.className = selected.available ? 'tile-download-btn' : 'tile-download-btn is-disabled';
       dlBtn.href = selected.available ? selected.downloadUrl : '#';
       if (selected.available) {
         dlBtn.setAttribute('download', selected.filename);
+        if (isExternal) {
+          dlBtn.setAttribute('target', '_blank');
+          dlBtn.setAttribute('rel', 'noopener noreferrer');
+        }
       }
       dlBtn.setAttribute('aria-disabled', String(!selected.available));
 
@@ -589,6 +594,9 @@
   async function probeStaticFiles() {
     const updated = await Promise.all(
       FALLBACK_RELEASES.map(async (item) => {
+        if (/^https?:\/\//i.test(item.downloadUrl)) {
+          return item;
+        }
         try {
           const res = await fetch(item.downloadUrl, { method: 'HEAD', cache: 'no-store' });
           if (res.ok) {
@@ -729,6 +737,10 @@
       if (!anchor) return;
       if (anchor.classList.contains('is-disabled')) {
         event.preventDefault();
+        return;
+      }
+      const href = anchor.getAttribute('href') || '';
+      if (/^https?:\/\//i.test(href)) {
         return;
       }
       if (isInIframe()) {

@@ -185,7 +185,7 @@ const RELEASE_CATALOG = [
     id: 'car-rox-android',
     appId: 'car-rox',
     appName: 'Car-Rox',
-    version: '',
+    version: '1.0',
     category: 'mobile',
     isGame: true,
     platform: 'Android',
@@ -193,32 +193,22 @@ const RELEASE_CATALOG = [
     arch: 'Android APK',
     format: '.apk',
     mimeType: 'application/vnd.android.package-archive',
-    filePaths: [
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Android.apk'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox-android.apk'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox.apk'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox.apk')
-    ],
-    scanDir: path.join(__dirname, 'releases', 'games', 'car-rox'),
-    scanUrlPrefix: 'releases/games/car-rox',
-    extensions: ['.apk'],
-    downloadName: 'Car-Rox-Android.apk',
-    downloadUrl: 'releases/games/car-rox/Car-Rox-Android.apk',
+    filePaths: [],
+    downloadName: 'Car-Rox-Android-1.0.apk',
+    downloadUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Android-1.0.apk',
+    externalUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Android-1.0.apk',
+    sizeBytes: 5050951,
+    sizeFormatted: '4.82 MB',
     legacyRoutes: ['/downloads/car-rox/android'],
-    remoteUrls: [
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Android.apk`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox-android.apk`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox.apk`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox.apk`
-    ],
-    releaseDate: null,
-    comingSoon: true
+    remoteUrls: [],
+    releaseDate: '2026-12-28T17:55:15Z',
+    comingSoon: false
   },
   {
     id: 'car-rox-windows',
     appId: 'car-rox',
     appName: 'Car-Rox',
-    version: '',
+    version: '1.0',
     category: 'desktop',
     isGame: true,
     platform: 'Windows',
@@ -226,28 +216,16 @@ const RELEASE_CATALOG = [
     arch: 'Windows PC',
     format: '.exe',
     mimeType: 'application/vnd.microsoft.portable-executable',
-    filePaths: [
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Windows.exe'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox-windows.exe'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox-Windows-Setup.exe'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'Car-Rox.exe'),
-      path.join(__dirname, 'releases', 'games', 'car-rox', 'car-rox.exe')
-    ],
-    scanDir: path.join(__dirname, 'releases', 'games', 'car-rox'),
-    scanUrlPrefix: 'releases/games/car-rox',
-    extensions: ['.exe', '.zip'],
-    downloadName: 'Car-Rox-Windows.exe',
-    downloadUrl: 'releases/games/car-rox/Car-Rox-Windows.exe',
+    filePaths: [],
+    downloadName: 'Car-Rox-Windows-1.0.exe',
+    downloadUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Windows-1.0.exe',
+    externalUrl: 'https://github.com/TURISMO-M/downloads/releases/download/car-rox/Car-Rox-Windows-1.0.exe',
+    sizeBytes: 154457050,
+    sizeFormatted: '147.30 MB',
     legacyRoutes: ['/downloads/car-rox/windows'],
-    remoteUrls: [
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Windows.exe`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox-windows.exe`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox-Windows-Setup.exe`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/Car-Rox.exe`,
-      `${GITHUB_PAGES_BASE}/releases/games/car-rox/car-rox.exe`
-    ],
-    releaseDate: null,
-    comingSoon: true
+    remoteUrls: [],
+    releaseDate: '2026-12-28T17:51:16Z',
+    comingSoon: false
   }
 ];
 
@@ -296,6 +274,29 @@ function formatBytes(bytes) {
 const cachedRemoteMetadata = new Map();
 
 async function getEntryMetadata(entry) {
+  if (entry.externalUrl) {
+    return {
+      id: entry.id,
+      appId: entry.appId,
+      appName: entry.appName,
+      version: entry.version,
+      category: entry.category,
+      isGame: Boolean(entry.isGame),
+      platform: entry.platform,
+      platformKey: entry.platformKey,
+      arch: entry.arch,
+      format: entry.format,
+      filename: entry.downloadName,
+      downloadUrl: entry.externalUrl,
+      sizeBytes: entry.sizeBytes || 0,
+      sizeFormatted: entry.sizeFormatted || formatBytes(entry.sizeBytes || 0),
+      updatedAt: entry.releaseDate || null,
+      source: 'github-release',
+      available: true,
+      comingSoon: false
+    };
+  }
+
   const localMatch = findExistingLocalPath(entry);
   if (localMatch) {
     const stat = fs.statSync(localMatch.filePath);
@@ -388,6 +389,10 @@ async function getEntryMetadata(entry) {
 }
 
 async function serveReleaseEntry(req, res, entry) {
+  if (entry.externalUrl) {
+    return res.redirect(302, entry.externalUrl);
+  }
+
   const localMatch = findExistingLocalPath(entry);
   if (localMatch) {
     const stat = fs.statSync(localMatch.filePath);
@@ -441,9 +446,17 @@ app.get('/api/releases', async (_req, res) => {
 });
 
 for (const entry of RELEASE_CATALOG) {
-  const routes = [`/${entry.downloadUrl}`, ...entry.legacyRoutes];
-  app.get(routes, (req, res) => serveReleaseEntry(req, res, entry));
-  app.head(routes, (req, res) => serveReleaseEntry(req, res, entry));
+  const routes = [];
+  if (!/^https?:\/\//i.test(entry.downloadUrl)) {
+    routes.push(`/${entry.downloadUrl}`);
+  }
+  if (Array.isArray(entry.legacyRoutes)) {
+    routes.push(...entry.legacyRoutes);
+  }
+  if (routes.length > 0) {
+    app.get(routes, (req, res) => serveReleaseEntry(req, res, entry));
+    app.head(routes, (req, res) => serveReleaseEntry(req, res, entry));
+  }
 }
 
 app.use('/src', express.static(path.join(__dirname, 'src'), { dotfiles: 'ignore' }));
